@@ -29,10 +29,11 @@ export default function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [editId, setEditId] = useState<string | null>(null);
 
-  // Load tasks on app start
+  // Load tasks and dark mode on app start
   useEffect(() => {
-    AsyncStorage.getItem('tasks').then(val => {
-      if (val) setTasks(JSON.parse(val));
+    AsyncStorage.multiGet(['tasks', 'darkMode']).then(([tasksEntry, darkEntry]) => {
+      if (tasksEntry[1]) setTasks(JSON.parse(tasksEntry[1]));
+      if (darkEntry[1] !== null) setDark(darkEntry[1] === 'true');
     });
   }, []);
 
@@ -40,6 +41,11 @@ export default function App() {
   useEffect(() => {
     AsyncStorage.setItem('tasks', JSON.stringify(tasks));
   }, [tasks]);
+
+  // Save dark mode whenever it changes
+  useEffect(() => {
+    AsyncStorage.setItem('darkMode', String(dark));
+  }, [dark]);
 
   const c = dark ? colors.dark : colors.light;
 
